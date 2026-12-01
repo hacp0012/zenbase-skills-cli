@@ -1,0 +1,46 @@
+{
+    "name": "@hacp0012/zenbase-skills",
+    "version": "1.0.1",
+    "description": "CLI interactif et automatisable pour installer, mettre à jour et gérer les Agent Skills Zenbase (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot).",
+    "type": "module",
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "bin": {
+        "zenbase-skills": "./dist/cli.js"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "files": [
+        "dist",
+        "skills",
+        "README.md"
+    ],
+    "scripts": {
+        "sync": "node scripts/sync-skills.mjs",
+        "build": "npm run sync && tsc -p tsconfig.json",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "npm run build && node --test tests/*.test.mjs",
+        "prepack": "npm run build"
+    },
+    "keywords": [
+        "zenbase",
+        "baas",
+        "skills",
+        "agent-skills",
+        "cli",
+        "antigravity",
+        "claude-code",
+        "cursor",
+        "codex",
+        "mcp"
+    ],
+    "license": "MIT"
+}
