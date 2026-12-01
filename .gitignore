@@ -1,4 +1,4 @@
+.npmrc
 /dist
 /node_modules
 *.tgz
-.npmrc
