@@ -1,6 +1,6 @@
 {
     "name": "@hacp0012/zenbase-skills",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "description": "CLI interactif et automatisable pour installer, mettre à jour et gérer les Agent Skills Zenbase (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot).",
     "type": "module",
     "main": "./dist/index.js",

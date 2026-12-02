@@ -22,9 +22,10 @@ Before proposing schema changes, queries, or code generation:
 ## 2. Respect Granular MCP Permissions
 
 The Zenbase MCP server dynamically hides and blocks tools according to the app's `settings.mcp` flags:
-- **Read-only (`read_only: true`)**: Only the 14 inspection tools are available (`get_app_info`, `list_collections`, `get_collection_schema`, `get_collection_rules`, `query_records`, `get_record`, `list_tenant_users`, `list_storage_files`, `list_functions`, `get_function_code`, `get_realtime_status`, `list_push_devices`, `list_push_topics`, `list_push_messages`).
+- **Read-only (`read_only: true`)**: Only the 15 inspection tools are available (`get_app_info`, `list_collections`, `get_collection_schema`, `get_collection_rules`, `query_records`, `get_record`, `list_tenant_users`, `list_storage_files`, `get_image_transform_url`, `list_functions`, `get_function_code`, `get_realtime_status`, `list_push_devices`, `list_push_topics`, `list_push_messages`).
 - **Database writes (`read_only: false`)**: Adds `create_collection`, `update_collection_schema`, `update_collection_rules`, `delete_collection`, `create_record`, `update_record`, `delete_record`.
-- **Auth management (`allow_auth_management: true`)**: Adds `manage_tenant_user`.
+- **Auth management (`allow_auth_management: true`)**: Adds `create_tenant_user`, `manage_tenant_user`.
+- **CRITICAL Auth vs NoSQL Rule**: NEVER create or seed end-user authentication accounts (especially with passwords) in a NoSQL collection like `users`, `accounts`, or `auth_users` using `create_record` — those records live in the NoSQL `records` table, will **NOT** appear in the Zenbase Auth dashboard (`auth_users`), and break `zb.auth`, RLS (`auth.uid`), and Web Function `context.auth`. Always create Auth accounts via `create_tenant_user` (ask the user to enable `allow_auth_management` if absent) or `POST /api/v1/auth/signup`, and store only extra profile metadata (never passwords) in a `profiles` collection keyed by `user_id`.
 - **Storage writes (`allow_storage_write: true`)**: Adds `delete_storage_file`.
 - **Functions management (`allow_functions: true`)**: Adds `upsert_function`, `invoke_function`.
 - **Realtime & Push actions (`allow_realtime_push: true`)**: Adds `publish_realtime_broadcast`, `send_push_notification`.
@@ -64,4 +65,5 @@ ALWAYS summarize the exact target (collection, record ID, user email/ID, file pa
 - `zenbase://docs/sdk-js` & `zenbase://docs/sdk-reference` — `@hacp0012/zenbase-sdk` reference
 - `zenbase://docs/push` — complete sovereign Zenbase Push documentation
 - `zenbase://docs/database-rules` — complete Database Security Rules (RLS) syntax, presets & SQLite JSON1 pushdown reference
+- `zenbase://docs/image-optimization` — server-side Image Optimization & Transformations guide (URL params `w`/`h`/`scale`/`fit`/`q`/`format`, cache, upload-time `optimize`, JS/TS & Flutter SDK helpers)
 - Prompts: `generate-sdk-types`, `build-web-function`, `design-security-rules`, `setup-realtime-feature`, `setup-push-notifications`, `audit-app-security`

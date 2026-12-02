@@ -143,7 +143,7 @@ Both runtimes expose the same underlying `ZenbaseFunctionContext` capabilities (
   - `collection(name)` -> `where(field, op, val)` (or 2-arg `where(field, val)`), `orderBy(field, dir)`, `limit(n)` (max `1000`), `offset(n)`, `get()` / `select()`, `find(id)`, `create(data)`, `update(id, partial)`, `delete(id)`.
   - `listCollections()`.
 - **`storage`**:
-  - `upload(path, contents, mimeType = 'text/plain')` (alias `put()`), `list(folder = null)`, `delete(fileIdOrPath)`.
+  - `upload(path, contents, mimeType = 'text/plain')` (alias `put()`), `list(folder = null)`, `delete(fileIdOrPath)`, `getImageUrl(fileIdOrPath, { width?, height?, scale?, dpr?, fit?, quality?, format?, download? })`.
 - **`auth`**:
   - Session readers (sync in both runtimes, 0 RPC): `check()`, `user()`, `id()`, `email()`.
   - Password recovery (async `Promise` in JS, sync in PHP; max **5 reset requests/invocation**, 15-min TTL, 5 max verification attempts, CORS-checked `redirectUrl` / `redirect_url`):
