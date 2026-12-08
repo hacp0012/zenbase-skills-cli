@@ -1,16 +1,17 @@
 ---
 name: zenbase-web-functions
 description: >-
-  Guides AI agents when authoring, debugging, deploying, or testing Zenbase Serverless
-  Web Functions (Edge Functions) in JavaScript (Node.js worker_threads, recommended) or PHP 8.5.
-  Use when creating or editing JS or PHP functions for a Zenbase app, using event or context
-  (database, storage, auth, env, mail, http, realtime, push), resolving sandbox violations or
-  timeouts, or using Zenbase MCP tools (get_function_code, upsert_function, invoke_function).
+    Guides AI agents when authoring, debugging, deploying, or testing Zenbase Serverless
+    Web Functions (Edge Functions) in JavaScript (Node.js worker_threads, recommended) or PHP 8.5.
+    Use when creating or editing JS or PHP functions for a Zenbase app, using event or context
+    (database, storage, auth, env, mail, http, realtime, push), resolving sandbox violations or
+    timeouts, or using Zenbase MCP tools (get_function_code, upsert_function, invoke_function).
 ---
 
 # Zenbase Serverless Web Functions (JavaScript & PHP)
 
 Zenbase supports **two runtimes** for Serverless Web Functions:
+
 - **`js` (JavaScript · Node.js `worker_threads` — Default & Recommended)**: modern `async/await` syntax, isolated V8 worker thread with hard `worker.terminate()` timeout and micro-batched `Promise.all` RPC bridge to Laravel's `ZenbaseFunctionContext`.
 - **`php` (PHP 8.5)**: synchronous closure executed in-process inside Laravel's PHP sandbox.
 
@@ -21,14 +22,15 @@ Follow these rules whenever writing, updating, or testing Zenbase Web Functions.
 ## 1. Mandatory First Steps (When MCP Is Connected)
 
 1. Read the official stubs resource matching your target runtime:
-   - JavaScript (`runtime: "js"`): `zenbase://docs/function-js-stubs` (`zenbase-functions.d.ts`)
-   - PHP (`runtime: "php"`): `zenbase://docs/function-stubs` (`zenbase-stubs.php`)
+    - JavaScript (`runtime: "js"`): `zenbase://docs/function-js-stubs` (`zenbase-functions.d.ts`)
+    - PHP (`runtime: "php"`): `zenbase://docs/function-stubs` (`zenbase-stubs.php`)
 2. Call `list_functions` and (if updating) `get_function_code` to inspect the function's `runtime`, existing code, env key names, and recent execution logs.
 3. Call `list_collections` / `get_collection_schema` for any collection the function will read or write.
 
 ## 2. JavaScript Runtime (`runtime: "js"` — Recommended)
 
 ### Strict Syntax Rules
+
 - **Export exactly one default handler**: `export default async function (event, context) { ... }` or arrow function `export default async (event, context) => { ... }`.
 - **No `import` statements and no named `export`s**. Helper `const` / `function` declarations inside the file are allowed.
 - **All I/O services on `context` are async (`Promise`)**: always `await` calls on `context.database`, `context.storage`, `context.mail`, `context.http`, `context.realtime`, `context.push`, and the password-reset methods on `context.auth` (`forgotPassword`, `generatePasswordReset`, `verifyPasswordReset`, `resetPassword`). `context.env` and the read-only session helpers on `context.auth` (`check()`, `user()`, `id()`, `email()`) are synchronous (0 RPC overhead).
@@ -44,27 +46,30 @@ export default async function (event, context) {
     if (!context.auth.check()) {
         return {
             status: 401,
-            data: { message: 'Authentication required.' },
+            data: { message: "Authentication required." },
         };
     }
 
-    const name = String(event.payload?.name ?? '').trim();
+    const name = String(event.payload?.name ?? "").trim();
     if (!name) {
         return {
             status: 422,
-            data: { message: 'The name field is required.' },
+            data: { message: "The name field is required." },
         };
     }
 
     const [record, collections] = await Promise.all([
-        context.database.collection('items').create({
+        context.database.collection("items").create({
             name,
             owner_id: context.auth.id(),
         }),
         context.database.listCollections(),
     ]);
 
-    await context.realtime.broadcast('items', 'created', { id: record.id, name });
+    await context.realtime.broadcast("items", "created", {
+        id: record.id,
+        name,
+    });
 
     return {
         status: 201,
@@ -74,15 +79,17 @@ export default async function (event, context) {
 ```
 
 ### JavaScript Sandbox Restrictions & Limits
+
 - Static analysis + `vm.createContext` (`codeGeneration: { strings: false, wasm: false }`) + `env: {}` + `resourceLimits` block:
-  - `import`, `require()`, `process`, `child_process`, `worker_threads`, `globalThis`, `global`, `__dirname`, `__filename`
-  - `eval()`, `Function()`, `constructor.constructor`, `Reflect.construct()`, `WebAssembly`
-  - Native `fetch` and `Buffer` are NOT exposed — always use `await context.http` (anti-SSRF) and `await context.storage`.
+    - `import`, `require()`, `process`, `child_process`, `worker_threads`, `globalThis`, `global`, `__dirname`, `__filename`
+    - `eval()`, `Function()`, `constructor.constructor`, `Reflect.construct()`, `WebAssembly`
+    - Native `fetch` and `Buffer` are NOT exposed — always use `await context.http` (anti-SSRF) and `await context.storage`.
 - Hard limits: **128 KB** max source size, **5s** default execution timeout (enforced via `worker.terminate()`), **64 MB** worker heap limit, max **25** RPC rounds per invocation, **16 KB** captured `console.*` stdout.
 
 ## 3. PHP Runtime (`runtime: "php"`)
 
 ### Strict Syntax Rules (Critical Pitfalls)
+
 - **Start immediately with `return function ($event, $context)`** (an optional leading `<?php` tag is stripped automatically).
 - **NO `use` statements, NO `namespace`, and NO PHPDoc block before `return`** — the compiler requires the script to begin directly with `return`.
 - **NO native PHP type-hint `\Zenbase\Context` in the closure signature** — `\Zenbase\Context` exists only in local IDE stubs (`zenbase-stubs.php`). Put `/** @var \Zenbase\Context $context */` **inside** the closure body instead.
@@ -121,7 +128,9 @@ return function ($event, $context) {
 ```
 
 ### PHP Sandbox Restrictions
+
 Static lexical analysis (`token_get_all`) blocks:
+
 - **Backtick operator** (`` `...` ``)
 - **Language constructs**: `eval`, `include`, `include_once`, `require`, `require_once`, `exit`, `die`
 - **Process / shell**: `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`, `pcntl_*`, `posix_*`
@@ -135,39 +144,42 @@ Static lexical analysis (`token_get_all`) blocks:
 Both runtimes expose the same underlying `ZenbaseFunctionContext` capabilities (synchronous in PHP, `await`-ed Promises in JS except `env` and `auth`):
 
 ### `event`
+
 - `event.payload` / `$event['payload']`: incoming JSON body / request params. Prefer `payload` over top-level keys to avoid collisions with `'payload'` and `'headers'`.
 - `event.headers` / `$event['headers']`: HTTP headers. Via `/api/v1`, header names are lowercase and values are string arrays (`event.headers['x-signature']?.[0] ?? ''`).
 
 ### `context`
+
 - **`database`**:
-  - `collection(name)` -> `where(field, op, val)` (or 2-arg `where(field, val)`), `orderBy(field, dir)`, `limit(n)` (max `1000`), `offset(n)`, `get()` / `select()`, `find(id)`, `create(data)`, `update(id, partial)`, `delete(id)`.
-  - `listCollections()`.
+    - `collection(name)` -> `where(field, op, val)` (or 2-arg `where(field, val)`), `orderBy(field, dir)`, `limit(n)` (max `1000`), `offset(n)`, `get()` / `select()`, `find(id)`, `create(data)`, `update(id, partial)`, `delete(id)`.
+    - `listCollections()`.
 - **`storage`**:
-  - `upload(path, contents, mimeType = 'text/plain')` (alias `put()`), `list(folder = null)`, `delete(fileIdOrPath)`, `getImageUrl(fileIdOrPath, { width?, height?, scale?, dpr?, fit?, quality?, format?, download? })`.
+    - `upload(path, contents, mimeType = 'text/plain')` (alias `put()`), `list(folder = null)`, `delete(fileIdOrPath)`, `getImageUrl(fileIdOrPath, { width?, height?, scale?, dpr?, fit?, quality?, format?, download? })`.
 - **`auth`**:
-  - Session readers (sync in both runtimes, 0 RPC): `check()`, `user()`, `id()`, `email()`.
-  - Password recovery (async `Promise` in JS, sync in PHP; max **5 reset requests/invocation**, 15-min TTL, 5 max verification attempts, CORS-checked `redirectUrl` / `redirect_url`):
-    - `forgotPassword(email, { redirectUrl? })` — sends the default Zenbase password reset email (6-digit code + optional clickable link) and returns a neutral anti-enumeration `{ sent: true, expires_in_minutes }`.
-    - `generatePasswordReset(email, { redirectUrl? })` — generates `{ generated, email, code, token, reset_url, expires_at, expires_in_minutes }` **without sending the default email**, enabling custom-branded emails via `context.mail` or SMS/WhatsApp delivery via `context.http` (remember to return a neutral response to callers to prevent account enumeration).
-    - `verifyPasswordReset({ email?, code?, token? })` — pre-validates a code or link token without consuming it.
-    - `resetPassword({ email?, code?, token?, newPassword, signIn = true })` (PHP also accepts `new_password` / `sign_in`) — consumes the code/token, updates the bcrypt password hash, revokes previous sessions, and returns `{ reset: true, user, token }`.
+    - Session readers (sync in both runtimes, 0 RPC): `check()`, `user()`, `id()`, `email()`.
+    - Password recovery (async `Promise` in JS, sync in PHP; max **5 reset requests/invocation**, 15-min TTL, 5 max verification attempts, CORS-checked `redirectUrl` / `redirect_url`):
+        - `forgotPassword(email, { redirectUrl? })` — sends the default Zenbase password reset email (6-digit code + optional clickable link) and returns a neutral anti-enumeration `{ sent: true, expires_in_minutes }`.
+        - `generatePasswordReset(email, { redirectUrl? })` — generates `{ generated, email, code, token, reset_url, expires_at, expires_in_minutes }` **without sending the default email**, enabling custom-branded emails via `context.mail` or SMS/WhatsApp delivery via `context.http` (remember to return a neutral response to callers to prevent account enumeration).
+        - `verifyPasswordReset({ email?, code?, token? })` — pre-validates a code or link token without consuming it.
+        - `resetPassword({ email?, code?, token?, newPassword, signIn = true })` (PHP also accepts `new_password` / `sign_in`) — consumes the code/token, updates the bcrypt password hash, revokes previous sessions, and returns `{ reset: true, user, token }`.
 - **`env`** (sync in both runtimes):
-  - Read-only map merging app-level secrets and function-level overrides (function-level wins). Always handle missing keys gracefully (`context.env.KEY ?? ''` / `$context->env['KEY'] ?? ''`).
+    - Read-only map merging app-level secrets and function-level overrides (function-level wins). Always handle missing keys gracefully (`context.env.KEY ?? ''` / `$context->env['KEY'] ?? ''`).
 - **`mail`**:
-  - `send(options)` (immediate) and `queue(options)` (async — recommended for slow SMTP).
-  - Required: `to` (`string|string[]`), `subject` (max `200` chars), and `html` and/or `text` (max `100 KB`). Optional: `cc`, `bcc`, `reply_to`, `from_name`.
-  - Default safeguards: max **5 emails/invocation**, max **10 recipients/email**, **30 emails/min** per app, CR/LF header-injection rejection.
+    - `send(options)` (immediate) and `queue(options)` (async — recommended for slow SMTP).
+    - Required: `to` (`string|string[]`), `subject` (max `200` chars), and `html` and/or `text` (max `100 KB`). Optional: `cc`, `bcc`, `reply_to`, `from_name`.
+    - Default safeguards: max **5 emails/invocation**, max **10 recipients/email**, **30 emails/min** per app, CR/LF header-injection rejection.
 - **`http`** (outbound HTTPS client with strict anti-SSRF):
-  - Fluent modifiers: `withHeaders(headers)`, `withToken(token, type = 'Bearer')`, `timeout(seconds)` (clamped `1`–`4`s, default `3`s).
-  - Methods: `get(url, query)`, `post(url, data)`, `put(url, data)`, `patch(url, data)`, `delete(url, data)`, `request(method, url, options)`.
-  - Returns `{ status, ok, body, json, headers }` (`body` truncated at **512 KB**).
-  - Anti-SSRF: **HTTPS only on port 443**, blocks `localhost` / private / metadata IPs (including DNS resolution), redirects disabled, default max **5 requests/invocation**.
+    - Fluent modifiers: `withHeaders(headers)`, `withToken(token, type = 'Bearer')`, `timeout(seconds)` (clamped `1`–`4`s, default `3`s).
+    - Methods: `get(url, query)`, `post(url, data)`, `put(url, data)`, `patch(url, data)`, `delete(url, data)`, `request(method, url, options)`.
+    - Returns `{ status, ok, body, json, headers }` (`body` truncated at **512 KB**).
+    - Anti-SSRF: **HTTPS only on port 443**, blocks `localhost` / private / metadata IPs (including DNS resolution), redirects disabled, default max **5 requests/invocation**.
 - **`realtime`**:
-  - `broadcast(channel, event, payload = {})` — publishes an ephemeral Broadcast event to `broadcast:<channel>` (respects `realtime.enabled` & `allow_broadcast`).
+    - `broadcast(channel, event, payload = {})` — publishes an ephemeral Broadcast event to `broadcast:<channel>` (respects `realtime.enabled` & `allow_broadcast`).
 - **`push`**:
-  - `send(options)`, `sendToToken(token, title, body, data = {})`, `sendToTopic(topic, title, body, data = {})`, `sendToUser(userId, title, body, data = {})`. Dispatches internally without needing `zb_push_key_...`.
+    - `send(options)`, `sendToToken(token, title, body, data = {})`, `sendToTopic(topic, title, body, data = {})`, `sendToUser(userId, title, body, data = {})`. Dispatches internally without needing `zb_push_key_...`.
 
 ### Return Value & Logging
+
 - Return `{ status: <100..599>, data: <mixed> }` (JS) or `['status' => <100..599>, 'data' => <mixed>]` (PHP) to control the HTTP status code. Any other return value defaults to HTTP `200` wrapped in `data`.
 - `console.log`/`warn`/`error` (JS) and `echo`/`print` (PHP) are captured into the execution log (`output` field, last 50 runs kept) without corrupting the JSON response.
 
