@@ -35,7 +35,7 @@ export function printBanner(version: string): void {
 
     console.log('');
     console.log(`  ${ansi.bgEmerald(' ZB ')}  ${title} ${ver}`);
-    console.log(`  ${ansi.dim('Installateur interactif & automatisé des Agent Skills Zenbase')}`);
+    console.log(`  ${ansi.dim('Interactive & automated installer for Zenbase AI Agent Skills')}`);
     console.log(`  ${line}`);
     console.log('');
 }

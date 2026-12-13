@@ -21,7 +21,7 @@ export const AGENT_TARGETS: readonly AgentTarget[] = [
         projectDir: '.agents/skills',
         globalDir: '.agents/skills',
         detectMarkers: ['.agents'],
-        description: 'Découverte automatique à la racine du workspace (partageable via Git).',
+        description: 'Auto-discovered at the workspace root (shareable via Git).',
     },
     {
         id: 'claude',
@@ -29,7 +29,7 @@ export const AGENT_TARGETS: readonly AgentTarget[] = [
         projectDir: '.claude/skills',
         globalDir: '.claude/skills',
         detectMarkers: ['.claude', 'CLAUDE.md'],
-        description: 'Chargement progressif dans les projets Claude Code.',
+        description: 'Progressive skill loading in Claude Code projects.',
     },
     {
         id: 'cursor',
@@ -37,7 +37,7 @@ export const AGENT_TARGETS: readonly AgentTarget[] = [
         projectDir: '.cursor/skills',
         globalDir: '.cursor/skills',
         detectMarkers: ['.cursor', '.cursorrules'],
-        description: 'Activé automatiquement selon le contexte du prompt dans Cursor.',
+        description: 'Automatically activated based on prompt context in Cursor.',
     },
     {
         id: 'codex',
@@ -45,7 +45,7 @@ export const AGENT_TARGETS: readonly AgentTarget[] = [
         projectDir: '.codex/skills',
         globalDir: '.codex/skills',
         detectMarkers: ['.codex'],
-        description: 'Répertoire de skills natif pour Codex CLI / IDE.',
+        description: 'Native skills directory for Codex CLI / IDE.',
     },
     {
         id: 'windsurf',
@@ -53,7 +53,7 @@ export const AGENT_TARGETS: readonly AgentTarget[] = [
         projectDir: '.windsurf/skills',
         globalDir: '.windsurf/skills',
         detectMarkers: ['.windsurf', '.windsurfrules'],
-        description: 'Skills et workflows pour Windsurf Cascade.',
+        description: 'Skills and workflows for Windsurf Cascade.',
     },
     {
         id: 'copilot',
@@ -61,26 +61,26 @@ export const AGENT_TARGETS: readonly AgentTarget[] = [
         projectDir: '.github/skills',
         globalDir: '.copilot/skills',
         detectMarkers: ['.github/copilot-instructions.md', '.github/skills'],
-        description: 'Intégration des skills dans les dépôts GitHub Copilot.',
+        description: 'Skills integration for GitHub Copilot repositories.',
     },
 ] as const;
 
 const KNOWN_SKILL_LABELS: Record<string, { title: string; summary: string }> = {
     'zenbase-sdk-integration': {
-        title: 'Intégration @hacp0012/zenbase-sdk',
-        summary: 'Client JS/TS/Node/Web, séparation zb_pub_/zb_sec_, CRUD JSON1, Auth, Storage & ZenbaseBlob.',
+        title: '@hacp0012/zenbase-sdk Integration',
+        summary: 'JS/TS/Node/Web client, zb_pub_/zb_sec_ separation, JSON1 CRUD, Auth, Storage & ZenbaseBlob.',
     },
     'zenbase-web-functions': {
-        title: 'Web Functions Serverless (JS & PHP)',
-        summary: 'Edge Functions JavaScript (worker_threads) & PHP 8.5, API event/context, sandbox 5 s et déploiement MCP.',
+        title: 'Serverless Web Functions (JS & PHP)',
+        summary: 'JavaScript (worker_threads) & PHP 8.5 Edge Functions, event/context API, 5s sandbox & MCP deployment.',
     },
     'zenbase-mcp-workflow': {
-        title: 'Workflow opérationnel MCP',
-        summary: 'Découverte zenbase://, outils MCP, permissions granulaires et garde-fous avant actions destructrices.',
+        title: 'MCP Operational Workflow',
+        summary: 'zenbase:// discovery, MCP tools, granular permissions, and safeguards before destructive actions.',
     },
     'zenbase-realtime-push': {
         title: 'Realtime (WS/SSE) & Zenbase Push',
-        summary: 'DB Events, Presence, Broadcast et Push souverain (VAPID, zenbase-sw.js, Flutter/Dart, Topics, zb_push_key_).',
+        summary: 'DB Events, Presence, Broadcast & sovereign Push (VAPID, zenbase-sw.js, Flutter/Dart, Topics, zb_push_key_).',
     },
 };
 
@@ -204,7 +204,7 @@ export function discoverSkills(sourceDir?: string): SkillMetadata[] {
     const rootDir = sourceDir ? path.resolve(sourceDir) : getBundledSkillsDir();
 
     if (!fs.existsSync(rootDir)) {
-        throw new Error(`Répertoire source des skills introuvable : ${rootDir}`);
+        throw new Error(`Skills source directory not found: ${rootDir}`);
     }
 
     const entries = fs
@@ -232,7 +232,7 @@ export function discoverSkills(sourceDir?: string): SkillMetadata[] {
         const fullDescription =
             frontmatter.description ??
             known?.summary ??
-            `Skill Zenbase (${slug})`;
+            `Zenbase Skill (${slug})`;
         const summary =
             known?.summary ??
             (fullDescription.length > 105 ? `${fullDescription.slice(0, 102)}...` : fullDescription);
@@ -277,7 +277,7 @@ export function resolveAgentDestination(
 ): DestinationTarget {
     const agent = AGENT_TARGETS.find((item) => item.id === agentId);
     if (!agent) {
-        throw new Error(`Agent inconnu : ${agentId}`);
+        throw new Error(`Unknown target agent: ${agentId}`);
     }
 
     const baseDir =
@@ -299,7 +299,7 @@ export function resolveCustomDestination(customPath: string, projectDir: string)
 
     return {
         id: `custom:${customPath}`,
-        label: `Chemin personnalisé (${customPath})`,
+        label: `Custom path (${customPath})`,
         baseDir: resolved,
     };
 }

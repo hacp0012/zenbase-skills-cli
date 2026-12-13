@@ -213,9 +213,9 @@ test('interactive fallback mode (piped stdin) guides user through prompts and in
         // 1) Scope: "1" (project)
         // 2) Agents: "1" (antigravity)
         // 3) Skills: "1,3" (zenbase-mcp-workflow, zenbase-sdk-integration)
-        // 4) Confirm: "o"
+        // 4) Confirm: "y"
         const res = runCli(['--interactive', '--cwd', tmp], {
-            input: '1\n1\n1,3\no\n',
+            input: '1\n1\n1,3\ny\n',
         });
 
         assert.equal(res.status, 0, res.stderr);
@@ -230,11 +230,11 @@ test('interactive fallback mode (piped stdin) guides user through prompts and in
 test('invalid skill or unknown flag exits with non-zero code', () => {
     const badSkill = runCli(['--skills', 'non-existent-skill', '--agents', 'antigravity', '--yes']);
     assert.notEqual(badSkill.status, 0);
-    assert.match(badSkill.stderr, /Skill\(s\) introuvable\(s\)/);
+    assert.match(badSkill.stderr, /Unknown skill\(s\)/);
 
     const badFlag = runCli(['--totally-invalid-flag']);
     assert.notEqual(badFlag.status, 0);
-    assert.match(badFlag.stderr, /option\(s\) inconnue\(s\)/);
+    assert.match(badFlag.stderr, /unknown option\(s\)/);
 
     // Sanity check --version works via execFileSync
     const versionOut = execFileSync(process.execPath, [cliPath, '--version'], { encoding: 'utf8' }).trim();

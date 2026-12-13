@@ -47,47 +47,47 @@ function printHelp(): void {
     printBanner(version);
 
     console.log(`${ansi.bold('USAGE')}`);
-    console.log(`  ${ansi.emerald('npx @hacp0012/zenbase-skills')} ${ansi.dim('[commande] [options]')}`);
-    console.log(`  ${ansi.emerald('zenbase-skills')} ${ansi.dim('[commande] [options]')}`);
+    console.log(`  ${ansi.emerald('npx @hacp0012/zenbase-skills')} ${ansi.dim('[command] [options]')}`);
+    console.log(`  ${ansi.emerald('zenbase-skills')} ${ansi.dim('[command] [options]')}`);
     console.log('');
-    console.log(`${ansi.bold('COMMANDES')}`);
-    console.log(`  ${ansi.cyan('install')} ${ansi.dim('(défaut)')}  Lance l'assistant interactif ou installe directement les skills`);
-    console.log(`  ${ansi.cyan('list')}              Affiche le catalogue complet des skills disponibles`);
-    console.log(`  ${ansi.cyan('status')}            Vérifie les skills installés / à mettre à jour dans le projet`);
-    console.log(`  ${ansi.cyan('uninstall')}         Supprime proprement des skills Zenbase installés`);
-    console.log(`  ${ansi.cyan('clean')}             Supprime les résidus npm locaux (node_modules, package.json, package-lock.json)`);
-    console.log(`  ${ansi.cyan('help')}              Affiche cette aide`);
+    console.log(`${ansi.bold('COMMANDS')}`);
+    console.log(`  ${ansi.cyan('install')} ${ansi.dim('(default)')}  Launch interactive wizard or directly install skills`);
+    console.log(`  ${ansi.cyan('list')}               Display the full catalog of available skills`);
+    console.log(`  ${ansi.cyan('status')}             Check installed / outdated skills in the project`);
+    console.log(`  ${ansi.cyan('uninstall')}          Cleanly remove installed Zenbase skills`);
+    console.log(`  ${ansi.cyan('clean')}              Remove local npm residues (node_modules, package.json, package-lock.json)`);
+    console.log(`  ${ansi.cyan('help')}               Display this help message`);
     console.log('');
     console.log(`${ansi.bold('OPTIONS')}`);
-    console.log(`  ${ansi.cyan('-i, --interactive')}         Force le mode assistant interactif`);
-    console.log(`  ${ansi.cyan('-y, --yes')}                 Mode automatique (sans confirmation)`);
-    console.log(`  ${ansi.cyan('-a, --all')}                 Sélectionne tous les skills disponibles`);
-    console.log(`  ${ansi.cyan('-s, --skills <slugs>')}      Liste de skills séparés par virgules`);
-    console.log(`  ${ansi.cyan('-t, --agents <ids>')}        Agents cibles : ${AGENT_TARGETS.map((a) => a.id).join(', ')}, all`);
-    console.log(`  ${ansi.cyan('-d, --dir <chemin>')}        Dossier personnalisé (ex: .my-agent/skills)`);
-    console.log(`  ${ansi.cyan('--cwd <chemin>')}            Racine du projet cible (défaut: dossier courant)`);
-    console.log(`  ${ansi.cyan('--scope <project|global>')}  Portée projet (./) ou utilisateur (~/)`);
-    console.log(`  ${ansi.cyan('-g, --global')}              Raccourci pour --scope global`);
-    console.log(`  ${ansi.cyan('-f, --overwrite')}           Écrase les skills existants sans demander`);
-    console.log(`  ${ansi.cyan('--skip-existing')}           Conserve les skills existants intacts`);
-    console.log(`  ${ansi.cyan('--clean')}                   Nettoie les résidus npm locaux après installation (projets Flutter/non-Node)`);
-    console.log(`  ${ansi.cyan('--no-clean')}                Ne propose pas le nettoyage automatique après installation`);
-    console.log(`  ${ansi.cyan('--dry-run')}                 Simule les opérations sans écrire sur le disque`);
-    console.log(`  ${ansi.cyan('--source <dossier>')}        Utilise un catalogue local de skills personnalisé`);
-    console.log(`  ${ansi.cyan('--json')}                    Sortie JSON exploitable par scripts / CI`);
-    console.log(`  ${ansi.cyan('-v, --version')}             Affiche la version du CLI`);
+    console.log(`  ${ansi.cyan('-i, --interactive')}         Force interactive wizard mode`);
+    console.log(`  ${ansi.cyan('-y, --yes')}                 Non-interactive mode (no confirmation)`);
+    console.log(`  ${ansi.cyan('-a, --all')}                 Select all available skills`);
+    console.log(`  ${ansi.cyan('-s, --skills <slugs>')}      Comma-separated list of skill slugs`);
+    console.log(`  ${ansi.cyan('-t, --agents <ids>')}        Target agents: ${AGENT_TARGETS.map((a) => a.id).join(', ')}, all`);
+    console.log(`  ${ansi.cyan('-d, --dir <path>')}          Custom destination directory (e.g. .my-agent/skills)`);
+    console.log(`  ${ansi.cyan('--cwd <path>')}              Target project root (default: current directory)`);
+    console.log(`  ${ansi.cyan('--scope <project|global>')}  Project scope (./) or user global scope (~/)`);
+    console.log(`  ${ansi.cyan('-g, --global')}              Shortcut for --scope global`);
+    console.log(`  ${ansi.cyan('-f, --overwrite')}           Overwrite existing skills without prompting`);
+    console.log(`  ${ansi.cyan('--skip-existing')}           Keep existing skills untouched`);
+    console.log(`  ${ansi.cyan('--clean')}                   Clean up local npm residues after installation (Flutter/non-Node projects)`);
+    console.log(`  ${ansi.cyan('--no-clean')}                Do not prompt for automatic npm cleanup after installation`);
+    console.log(`  ${ansi.cyan('--dry-run')}                 Simulate actions without writing to disk`);
+    console.log(`  ${ansi.cyan('--source <dir>')}            Use a custom local skills catalog directory`);
+    console.log(`  ${ansi.cyan('--json')}                    Structured JSON output for scripts / CI`);
+    console.log(`  ${ansi.cyan('-v, --version')}             Print CLI version`);
     console.log('');
-    console.log(`${ansi.bold('EXEMPLES')}`);
-    console.log(`  ${ansi.dim('# Exécution temporaire zéro résidu (recommandé pour Flutter, PHP, Python...)')}`);
+    console.log(`${ansi.bold('EXAMPLES')}`);
+    console.log(`  ${ansi.dim('# Temporary zero-residue execution (recommended for Flutter, PHP, Python...)')}`);
     console.log(`  npx -y @hacp0012/zenbase-skills`);
     console.log('');
-    console.log(`  ${ansi.dim('# Installer tous les skills puis nettoyer d’éventuels résidus npm locaux')}`);
+    console.log(`  ${ansi.dim('# Install all skills and clean up any local npm residues')}`);
     console.log(`  npx -y @hacp0012/zenbase-skills --all --agents antigravity,claude --clean --yes`);
     console.log('');
-    console.log(`  ${ansi.dim('# Nettoyer un projet pollué par "npm i @hacp0012/zenbase-skills"')}`);
+    console.log(`  ${ansi.dim('# Clean up a project polluted by "npm i @hacp0012/zenbase-skills"')}`);
     console.log(`  npx -y @hacp0012/zenbase-skills clean --yes`);
     console.log('');
-    console.log(`  ${ansi.dim('# Vérifier l’état d’installation dans le projet courant')}`);
+    console.log(`  ${ansi.dim('# Check installation status in the current project')}`);
     console.log(`  npx -y @hacp0012/zenbase-skills status`);
     console.log('');
 }
@@ -99,7 +99,7 @@ function validateAndFilterSkills(catalog: SkillMetadata[], requested: string[]):
     if (unknown.length > 0) {
         const available = catalog.map((s) => s.slug).join(', ');
         throw new Error(
-            `Skill(s) introuvable(s) : ${unknown.join(', ')}.\nSkills disponibles : ${available}`,
+            `Unknown skill(s): ${unknown.join(', ')}.\nAvailable skills: ${available}`,
         );
     }
 
@@ -134,7 +134,7 @@ function resolveDestinationsFromArgs(
 
         if (!BUILTIN_AGENT_IDS.has(raw)) {
             const validList = [...AGENT_TARGETS.map((a) => a.id), 'all'].join(', ');
-            throw new Error(`Agent cible inconnu : "${raw}". Valeurs acceptées : ${validList}`);
+            throw new Error(`Unknown target agent: "${raw}". Accepted values: ${validList}`);
         }
 
         expandedAgents.push(raw as BuiltinAgentId);
@@ -162,25 +162,25 @@ function formatRelOrAbs(targetPath: string, cwd: string): string {
 function printInstallSummary(results: InstallActionResult[], cwd: string, dryRun: boolean): void {
     console.log('');
     const heading = dryRun
-        ? ansi.bold(ansi.yellow('Simulation terminée (--dry-run) — aucun fichier écrit'))
-        : ansi.bold(ansi.emerald('Installation terminée'));
+        ? ansi.bold(ansi.yellow('Dry-run complete (--dry-run) — no files written'))
+        : ansi.bold(ansi.emerald('Installation complete'));
     console.log(`  ${heading}`);
     console.log('');
 
     const statusBadge = (status: InstallActionResult['status']): string => {
         switch (status) {
             case 'installed':
-                return ansi.emerald('✔ installé   ');
+                return ansi.emerald('✔ installed  ');
             case 'updated':
-                return ansi.cyan('↻ mis à jour ');
+                return ansi.cyan('↻ updated    ');
             case 'identical':
-                return ansi.dim('= déjà à jour');
+                return ansi.dim('= up to date ');
             case 'skipped':
-                return ansi.yellow('↷ ignoré     ');
+                return ansi.yellow('↷ skipped    ');
             case 'would-install':
-                return ansi.emerald('~ installer  ');
+                return ansi.emerald('~ install    ');
             case 'would-update':
-                return ansi.cyan('~ mettreàjour');
+                return ansi.cyan('~ update     ');
         }
     };
 
@@ -198,7 +198,7 @@ function printInstallSummary(results: InstallActionResult[], cwd: string, dryRun
 
     console.log('');
     console.log(
-        `  ${ansi.dim('Résumé :')} ${ansi.emerald(`${installed} installé(s)`)}, ${ansi.cyan(`${updated} mis à jour`)}, ${ansi.dim(`${identical} déjà à jour`)}, ${ansi.yellow(`${skipped} ignoré(s)`)}`,
+        `  ${ansi.dim('Summary:')} ${ansi.emerald(`${installed} installed`)}, ${ansi.cyan(`${updated} updated`)}, ${ansi.dim(`${identical} up to date`)}, ${ansi.yellow(`${skipped} skipped`)}`,
     );
     console.log('');
 }
@@ -209,19 +209,19 @@ function printCleanupSummary(cleanup: CleanNpmResult, cwd: string): void {
     }
 
     const heading = cleanup.dryRun
-        ? ansi.bold(ansi.yellow('Simulation nettoyage npm (--dry-run)'))
-        : ansi.bold(ansi.emerald('Nettoyage des résidus npm terminé'));
+        ? ansi.bold(ansi.yellow('npm cleanup dry-run (--dry-run)'))
+        : ansi.bold(ansi.emerald('Local npm cleanup complete'));
     console.log(`  ${heading}`);
 
     for (const action of cleanup.actions) {
         const badge =
             action.status === 'removed'
-                ? ansi.red('✖ supprimé    ')
+                ? ansi.red('✖ removed    ')
                 : action.status === 'updated'
-                  ? ansi.cyan('↻ nettoyé     ')
+                  ? ansi.cyan('↻ cleaned    ')
                   : action.status === 'would-remove'
-                    ? ansi.yellow('~ supprimer   ')
-                    : ansi.yellow('~ nettoyer    ');
+                    ? ansi.yellow('~ remove     ')
+                    : ansi.yellow('~ clean      ');
         console.log(`  ${badge}  ${ansi.dim(formatRelOrAbs(action.path, cwd))}`);
     }
     console.log('');
@@ -250,7 +250,7 @@ async function handleClean(args: ParsedCliArgs): Promise<void> {
             );
             return;
         }
-        console.log(`  ${ansi.dim(`Aucun résidu npm de ${CLI_PACKAGE_NAME} détecté dans ${args.cwd}.`)}`);
+        console.log(`  ${ansi.dim(`No local npm residues of ${CLI_PACKAGE_NAME} detected in ${args.cwd}.`)}`);
         console.log('');
         return;
     }
@@ -258,8 +258,8 @@ async function handleClean(args: ParsedCliArgs): Promise<void> {
     if (!args.yes && !args.json) {
         const summaryMsg =
             inspection.mode === 'full-remove'
-                ? `Supprimer node_modules/, package.json et package-lock.json générés uniquement pour ${CLI_PACKAGE_NAME} ?`
-                : `Retirer uniquement ${CLI_PACKAGE_NAME} de package.json et node_modules/ (sans toucher aux autres dépendances) ?`;
+                ? `Remove node_modules/, package.json, and package-lock.json created solely for ${CLI_PACKAGE_NAME}?`
+                : `Remove only ${CLI_PACKAGE_NAME} from package.json and node_modules/ (keeping all other dependencies intact)?`;
 
         const confirmed = await confirmPrompt({
             message: summaryMsg,
@@ -312,7 +312,7 @@ async function handleList(args: ParsedCliArgs, catalog: SkillMetadata[]): Promis
     }
 
     printBanner(getPackageVersion());
-    console.log(`  ${ansi.bold(`Catalogue des Skills Zenbase (${catalog.length})`)}`);
+    console.log(`  ${ansi.bold(`Zenbase Skills Catalog (${catalog.length})`)}`);
     console.log('');
 
     for (const skill of catalog) {
@@ -321,7 +321,7 @@ async function handleList(args: ParsedCliArgs, catalog: SkillMetadata[]): Promis
         console.log('');
     }
 
-    console.log(`  ${ansi.bold('Assistants IA pris en charge :')}`);
+    console.log(`  ${ansi.bold('Supported AI assistants:')}`);
     for (const agent of AGENT_TARGETS) {
         console.log(
             `  ${ansi.cyan(agent.id.padEnd(13))} ${agent.name.padEnd(30)} ${ansi.dim(agent.projectDir)}`,
@@ -355,7 +355,7 @@ async function handleStatus(args: ParsedCliArgs, catalog: SkillMetadata[]): Prom
 
     printBanner(getPackageVersion());
     console.log(
-        `  ${ansi.bold('État des Skills Zenbase')} ${ansi.dim(`(${args.scope === 'global' ? 'global ~/' : args.cwd})`)}`,
+        `  ${ansi.bold('Zenbase Skills Status')} ${ansi.dim(`(${args.scope === 'global' ? 'global ~/' : args.cwd})`)}`,
     );
     console.log('');
 
@@ -376,19 +376,19 @@ async function handleStatus(args: ParsedCliArgs, catalog: SkillMetadata[]): Prom
             const st = target.skills[skill.slug] ?? 'missing';
             const badge =
                 st === 'up-to-date'
-                    ? ansi.emerald('✔ à jour          ')
+                    ? ansi.emerald('✔ up to date      ')
                     : st === 'outdated'
-                      ? ansi.yellow('↻ mise à jour disp')
-                      : ansi.dim('· non installé    ');
+                      ? ansi.yellow('↻ update available')
+                      : ansi.dim('· not installed   ');
             console.log(`    ${badge}  ${skill.slug}`);
         }
         console.log('');
     }
 
     if (!anyInstalled) {
-        console.log(`  ${ansi.dim('Aucun skill Zenbase détecté dans les répertoires standards.')}`);
+        console.log(`  ${ansi.dim('No Zenbase skills detected in standard agent directories.')}`);
         console.log(
-            `  ${ansi.dim('Lancez')} ${ansi.emerald('npx @hacp0012/zenbase-skills')} ${ansi.dim('pour les installer.')}`,
+            `  ${ansi.dim('Run')} ${ansi.emerald('npx @hacp0012/zenbase-skills')} ${ansi.dim('to install them.')}`,
         );
         console.log('');
     }
@@ -433,10 +433,10 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
         const detectedAgents = detectExistingAgents(args.cwd);
 
         if (!args.json) {
-            console.log(`  ${ansi.dim('Projet cible :')} ${ansi.cyan(args.cwd)}`);
+            console.log(`  ${ansi.dim('Target project:')} ${ansi.cyan(args.cwd)}`);
             if (detectedAgents.length > 0) {
                 console.log(
-                    `  ${ansi.dim('Détecté(s)   :')} ${ansi.emerald(detectedAgents.join(', '))}`,
+                    `  ${ansi.dim('Detected      :')} ${ansi.emerald(detectedAgents.join(', '))}`,
                 );
             }
             console.log('');
@@ -445,17 +445,17 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
         // Step 1: Scope (skip if explicit --dir or --scope global already given)
         if (args.customDirs.length === 0 && args.scope === 'project' && args.agents.length === 0) {
             scope = await selectPrompt<InstallScope>({
-                message: 'Où souhaitez-vous installer les skills ?',
+                message: 'Where would you like to install the skills?',
                 choices: [
                     {
                         value: 'project',
-                        label: 'Dans ce projet (recommandé)',
-                        hint: 'Partageable avec votre équipe via Git (ex: .agents/skills/)',
+                        label: 'In this project (recommended)',
+                        hint: 'Shareable with your team via Git (e.g. .agents/skills/)',
                     },
                     {
                         value: 'global',
-                        label: 'En global pour votre utilisateur',
-                        hint: 'Disponible dans tous vos projets (ex: ~/.agents/skills/)',
+                        label: 'Globally for your user',
+                        hint: 'Available across all your projects (e.g. ~/.agents/skills/)',
                     },
                 ],
                 defaultIndex: 0,
@@ -471,21 +471,21 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
             );
 
             const pickedAgentValues = await multiSelectPrompt<string>({
-                message: 'Pour quel(s) assistant(s) IA installer les skills ?',
+                message: 'Which AI assistant(s) should receive the skills?',
                 choices: [
                     ...AGENT_TARGETS.map((agent) => ({
                         value: agent.id,
                         label: agent.name,
                         badge: detectedAgents.includes(agent.id)
-                            ? ansi.emerald('[détecté]')
+                            ? ansi.emerald('[detected]')
                             : undefined,
                         hint: scope === 'global' ? `~/${agent.globalDir}` : agent.projectDir,
                         selected: defaultSelected.has(agent.id),
                     })),
                     {
                         value: '__custom__',
-                        label: 'Chemin personnalisé…',
-                        hint: 'Spécifier un dossier cible libre',
+                        label: 'Custom path…',
+                        hint: 'Specify a custom destination directory',
                         selected: false,
                     },
                 ],
@@ -497,9 +497,9 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
 
             if (pickedAgentValues.includes('__custom__')) {
                 const customPath = await textPrompt({
-                    message: 'Chemin du dossier cible pour les skills',
+                    message: 'Target directory path for the skills',
                     defaultValue: '.agents/skills',
-                    validate: (val) => (val.trim().length === 0 ? 'Veuillez saisir un chemin valide.' : null),
+                    validate: (val) => (val.trim().length === 0 ? 'Please enter a valid path.' : null),
                 });
                 customPicked.push(customPath);
             }
@@ -517,16 +517,16 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
             selectedSkills = validateAndFilterSkills(catalog, args.skills);
         } else {
             const skillSlugs = await multiSelectPrompt<string>({
-                message: 'Quels Skills Zenbase souhaitez-vous installer ?',
+                message: 'Which Zenbase Skills would you like to install?',
                 choices: catalog.map((skill) => {
                     const states = existingStatuses.map((t) => t.skills[skill.slug] ?? 'missing');
                     const hasOutdated = states.includes('outdated');
                     const allUpToDate = states.length > 0 && states.every((st) => st === 'up-to-date');
 
                     const badge = hasOutdated
-                        ? ansi.yellow('[mise à jour dispo]')
+                        ? ansi.yellow('[update available]')
                         : allUpToDate
-                          ? ansi.dim('[déjà à jour]')
+                          ? ansi.dim('[up to date]')
                           : undefined;
 
                     return {
@@ -560,21 +560,21 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
 
             if (hasDiffConflict) {
                 conflictStrategy = await selectPrompt<ConflictStrategy>({
-                    message: 'Certains skills existent déjà avec des différences. Que faire ?',
+                    message: 'Some skills already exist with differences. How should conflicts be handled?',
                     choices: [
                         {
                             value: 'overwrite',
-                            label: 'Mettre à jour (écraser les fichiers existants)',
-                            hint: 'Recommandé pour récupérer la dernière version Zenbase',
+                            label: 'Update (overwrite existing files)',
+                            hint: 'Recommended to pull the latest Zenbase version',
                         },
                         {
                             value: 'skip',
-                            label: 'Ignorer les skills existants',
-                            hint: 'Conserve vos modifications locales intactes',
+                            label: 'Skip existing skills',
+                            hint: 'Keep your local edits intact',
                         },
                         {
                             value: 'prompt',
-                            label: 'Demander pour chaque skill en conflit',
+                            label: 'Ask for each conflicting skill',
                         },
                     ],
                     defaultIndex: 0,
@@ -587,20 +587,20 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
         // Step 5: Confirmation recap
         if (!args.yes) {
             console.log('');
-            console.log(`  ${ansi.bold('Récapitulatif :')}`);
+            console.log(`  ${ansi.bold('Summary:')}`);
             console.log(
-                `    ${ansi.dim('Skills       :')} ${ansi.emerald(selectedSkills.map((s) => s.slug).join(', '))}`,
+                `    ${ansi.dim('Skills      :')} ${ansi.emerald(selectedSkills.map((s) => s.slug).join(', '))}`,
             );
             console.log(
-                `    ${ansi.dim('Destinations :')} ${ansi.cyan(destinations.map((d) => formatRelOrAbs(d.baseDir, args.cwd)).join(', '))}`,
+                `    ${ansi.dim('Destinations:')} ${ansi.cyan(destinations.map((d) => formatRelOrAbs(d.baseDir, args.cwd)).join(', '))}`,
             );
             if (args.dryRun) {
-                console.log(`    ${ansi.dim('Mode         :')} ${ansi.yellow('Simulation (--dry-run)')}`);
+                console.log(`    ${ansi.dim('Mode        :')} ${ansi.yellow('Dry-run (--dry-run)')}`);
             }
             console.log('');
 
             const confirmed = await confirmPrompt({
-                message: 'Confirmer l’installation ?',
+                message: 'Confirm installation?',
                 defaultValue: true,
             });
 
@@ -617,7 +617,7 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
         dryRun: args.dryRun,
         onConflictPrompt: async (skill, target) => {
             return await confirmPrompt({
-                message: `Remplacer "${skill.slug}" dans ${target.label} ?`,
+                message: `Overwrite "${skill.slug}" in ${target.label}?`,
                 defaultValue: true,
             });
         },
@@ -635,8 +635,8 @@ async function handleInstall(args: ParsedCliArgs, catalog: SkillMetadata[]): Pro
         if (inspection.mode !== 'none') {
             const promptMsg =
                 inspection.mode === 'full-remove'
-                    ? `Des résidus npm locaux (node_modules, package.json, package-lock.json) de ${CLI_PACKAGE_NAME} ont été détectés. Les supprimer pour garder ce projet propre ?`
-                    : `${CLI_PACKAGE_NAME} est installé dans les dépendances locales. Le retirer de package.json et node_modules/ ?`;
+                    ? `Local npm residues (node_modules, package.json, package-lock.json) from ${CLI_PACKAGE_NAME} were detected. Remove them to keep this project clean?`
+                    : `${CLI_PACKAGE_NAME} is installed in local dependencies. Remove it from package.json and node_modules/?`;
 
             const shouldClean = await confirmPrompt({
                 message: promptMsg,
@@ -694,13 +694,13 @@ async function handleUninstall(args: ParsedCliArgs, catalog: SkillMetadata[]): P
         ).filter((item) => Object.values(item.skills).some((st) => st !== 'missing'));
 
         if (inspected.length === 0) {
-            console.log(`  ${ansi.dim('Aucun skill Zenbase installé à supprimer.')}`);
+            console.log(`  ${ansi.dim('No installed Zenbase skills found to remove.')}`);
             console.log('');
             return;
         }
 
         const picked = await multiSelectPrompt<string>({
-            message: 'Depuis quel(s) assistant(s) supprimer les skills Zenbase ?',
+            message: 'Remove Zenbase skills from which assistant(s)?',
             choices: inspected.map((item) => ({
                 value: item.targetId,
                 label: item.targetLabel,
@@ -721,7 +721,7 @@ async function handleUninstall(args: ParsedCliArgs, catalog: SkillMetadata[]): P
         skillSlugs = allKnownSlugs;
     } else {
         skillSlugs = await multiSelectPrompt<string>({
-            message: 'Quels Skills Zenbase souhaitez-vous désinstaller ?',
+            message: 'Which Zenbase Skills would you like to uninstall?',
             choices: catalog.map((s) => ({
                 value: s.slug,
                 label: `${s.slug} — ${s.title}`,
@@ -733,7 +733,7 @@ async function handleUninstall(args: ParsedCliArgs, catalog: SkillMetadata[]): P
 
     if (!args.yes) {
         const confirmed = await confirmPrompt({
-            message: `Supprimer ${skillSlugs.length} skill(s) dans ${destinations.length} destination(s) ?`,
+            message: `Remove ${skillSlugs.length} skill(s) from ${destinations.length} destination(s)?`,
             defaultValue: false,
         });
         if (!confirmed) {
@@ -756,10 +756,10 @@ async function handleUninstall(args: ParsedCliArgs, catalog: SkillMetadata[]): P
     for (const item of results) {
         const badge =
             item.status === 'removed'
-                ? ansi.red('✖ supprimé    ')
+                ? ansi.red('✖ removed    ')
                 : item.status === 'would-remove'
-                  ? ansi.yellow('~ supprimer   ')
-                  : ansi.dim('· absent      ');
+                  ? ansi.yellow('~ remove     ')
+                  : ansi.dim('· not found  ');
         console.log(
             `  ${badge}  ${ansi.bold(item.skill)}  ${ansi.dim('→')}  ${ansi.dim(formatRelOrAbs(item.destinationDir, args.cwd))}`,
         );
@@ -772,7 +772,7 @@ async function main(): Promise<void> {
 
     if (args.unknownFlags.length > 0) {
         console.error(
-            `${ansi.red('Erreur :')} option(s) inconnue(s) : ${args.unknownFlags.join(', ')}\nUtilisez ${ansi.cyan('--help')} pour consulter la liste des options.`,
+            `${ansi.red('Error:')} unknown option(s): ${args.unknownFlags.join(', ')}\nRun ${ansi.cyan('--help')} to see all available options.`,
         );
         process.exit(1);
     }
@@ -794,7 +794,7 @@ async function main(): Promise<void> {
 
     const catalog = discoverSkills(args.sourceDir ?? undefined);
     if (catalog.length === 0) {
-        throw new Error('Aucun skill valide (SKILL.md) trouvé dans le catalogue.');
+        throw new Error('No valid skill (SKILL.md) found in the catalog.');
     }
 
     switch (args.command) {
@@ -820,6 +820,6 @@ main().catch((error: unknown) => {
     }
 
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`\n  ${ansi.red('✖ Erreur :')} ${message}\n`);
+    console.error(`\n  ${ansi.red('✖ Error:')} ${message}\n`);
     process.exit(1);
 });

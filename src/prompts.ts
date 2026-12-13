@@ -3,7 +3,7 @@ import { ansi } from './ansi.js';
 
 export class PromptCancelledError extends Error {
     constructor() {
-        super('Opération annulée par l’utilisateur.');
+        super('Operation cancelled by user.');
         this.name = 'PromptCancelledError';
     }
 }
@@ -90,7 +90,7 @@ export async function selectPrompt<T extends string>(options: {
     defaultIndex?: number;
 }): Promise<T> {
     if (options.choices.length === 0) {
-        throw new Error('Aucun choix disponible pour la sélection.');
+        throw new Error('No choices available for selection.');
     }
 
     const defaultIdx = Math.min(
@@ -101,12 +101,16 @@ export async function selectPrompt<T extends string>(options: {
     if (!canUseRawMode()) {
         console.log(`\n${ansi.bold(ansi.emerald('?'))} ${ansi.bold(options.message)}`);
         options.choices.forEach((choice, idx) => {
-            const marker = idx === defaultIdx ? ansi.emerald(' (défaut)') : '';
+            const marker = idx === defaultIdx ? ansi.emerald(' (default)') : '';
             const hint = choice.hint ? ansi.dim(` — ${choice.hint}`) : '';
             console.log(`  ${ansi.cyan(`${idx + 1}.`)} ${choice.label}${marker}${hint}`);
         });
 
-        const raw = (await askLine(ansi.dim(`  Choix [1-${options.choices.length}] (défaut ${defaultIdx + 1}) : `))).trim();
+        const raw = (
+            await askLine(
+                ansi.dim(`  Choice [1-${options.choices.length}] (default ${defaultIdx + 1}): `),
+            )
+        ).trim();
         if (raw === '') {
             return options.choices[defaultIdx]!.value;
         }
@@ -141,7 +145,7 @@ export async function selectPrompt<T extends string>(options: {
 
             const lines: string[] = [];
             lines.push(
-                `${ansi.emerald('?')} ${ansi.bold(options.message)} ${ansi.dim('(↑/↓ naviguer, Entrée valider)')}`,
+                `${ansi.emerald('?')} ${ansi.bold(options.message)} ${ansi.dim('(↑/↓ navigate, Enter confirm)')}`,
             );
 
             options.choices.forEach((choice, idx) => {
@@ -245,7 +249,7 @@ export async function multiSelectPrompt<T extends string>(options: {
 
         const raw = (
             await askLine(
-                ansi.dim(`  Numéros séparés par virgules ou "all" (défaut: ${defaultDisplay}) : `),
+                ansi.dim(`  Comma-separated numbers or "all" (default: ${defaultDisplay}): `),
             )
         ).trim();
 
@@ -293,7 +297,7 @@ export async function multiSelectPrompt<T extends string>(options: {
                     .sort((a, b) => a - b)
                     .map((idx) => options.choices[idx]!.label);
                 const summary =
-                    chosenLabels.length > 0 ? ansi.cyan(chosenLabels.join(', ')) : ansi.dim('aucun');
+                    chosenLabels.length > 0 ? ansi.cyan(chosenLabels.join(', ')) : ansi.dim('none');
                 process.stdout.write(`${ansi.emerald('✔')} ${ansi.bold(options.message)} ${summary}\n`);
                 renderedLines = 0;
                 return;
@@ -301,7 +305,7 @@ export async function multiSelectPrompt<T extends string>(options: {
 
             const lines: string[] = [];
             lines.push(
-                `${ansi.emerald('?')} ${ansi.bold(options.message)} ${ansi.dim('(↑/↓ naviguer, Espace cocher, a tout, Entrée valider)')}`,
+                `${ansi.emerald('?')} ${ansi.bold(options.message)} ${ansi.dim('(↑/↓ navigate, Space toggle, a all, Enter confirm)')}`,
             );
 
             options.choices.forEach((choice, idx) => {
@@ -392,7 +396,7 @@ export async function multiSelectPrompt<T extends string>(options: {
 
             if (key.name === 'return' || key.name === 'enter') {
                 if (selectedSet.size < minSelected) {
-                    warningMsg = `Sélectionnez au moins ${minSelected} élément(s) avec Espace.`;
+                    warningMsg = `Please select at least ${minSelected} item(s) with Space.`;
                     render(false);
                     return;
                 }
@@ -416,16 +420,106 @@ export async function confirmPrompt(options: {
     defaultValue?: boolean;
 }): Promise<boolean> {
     const def = options.defaultValue ?? true;
-    const suffix = def ? ansi.dim('(O/n)') : ansi.dim('(o/N)');
-    const raw = (await askLine(`${ansi.emerald('?')} ${ansi.bold(options.message)} ${suffix} `))
-        .trim()
-        .toLowerCase();
 
-    if (raw === '') {
-        return def;
+    if (!canUseRawMode()) {
+        const suffix = def ? ansi.dim('(Y/n)') : ansi.dim('(y/N)');
+        const raw = (await askLine(`${ansi.emerald('?')} ${ansi.bold(options.message)} ${suffix} `))
+            .trim()
+            .toLowerCase();
+
+        if (raw === '') {
+            return def;
+        }
+
+        return raw === 'y' || raw === 'yes';
     }
 
-    return raw === 'o' || raw === 'oui' || raw === 'y' || raw === 'yes';
+    return await new Promise<boolean>((resolve, reject) => {
+        let value = def;
+        let renderedLines = 0;
+
+        const render = (finalized = false): void => {
+            clearLines(renderedLines);
+
+            if (finalized) {
+                const label = value ? ansi.emerald('Yes') : ansi.dim('No');
+                process.stdout.write(`${ansi.emerald('✔')} ${ansi.bold(options.message)} ${label}\n`);
+                renderedLines = 0;
+                return;
+            }
+
+            const yesBtn = value ? ansi.bgEmerald(' Yes ') : ansi.dim(' Yes ');
+            const noBtn = !value ? ansi.bgEmerald(' No ') : ansi.dim(' No ');
+            const line = `${ansi.emerald('?')} ${ansi.bold(options.message)}  ${yesBtn} ${ansi.dim('/')} ${noBtn}  ${ansi.dim('(←/→ toggle, Enter confirm)')}`;
+            process.stdout.write(`${line}\n`);
+            renderedLines = 1;
+        };
+
+        readline.emitKeypressEvents(process.stdin);
+        process.stdin.setRawMode(true);
+        process.stdin.resume();
+        process.stdout.write(ansi.hideCursor);
+
+        const cleanup = (): void => {
+            process.stdin.removeListener('keypress', onKeypress);
+            try {
+                process.stdin.setRawMode(false);
+            } catch {
+                // Ignore if already restored
+            }
+            process.stdin.pause();
+            process.stdout.write(ansi.showCursor);
+        };
+
+        const onKeypress = (_str: string, key: readline.Key): void => {
+            if (!key) {
+                return;
+            }
+
+            if ((key.ctrl && key.name === 'c') || key.name === 'escape') {
+                clearLines(renderedLines);
+                cleanup();
+                reject(new PromptCancelledError());
+                return;
+            }
+
+            if (
+                key.name === 'left' ||
+                key.name === 'right' ||
+                key.name === 'tab' ||
+                key.name === 'space'
+            ) {
+                value = !value;
+                render(false);
+                return;
+            }
+
+            if (key.name === 'y') {
+                value = true;
+                render(true);
+                cleanup();
+                resolve(true);
+                return;
+            }
+
+            if (key.name === 'n') {
+                value = false;
+                render(true);
+                cleanup();
+                resolve(false);
+                return;
+            }
+
+            if (key.name === 'return' || key.name === 'enter') {
+                render(true);
+                cleanup();
+                resolve(value);
+            }
+        };
+
+        process.stdin.on('keypress', onKeypress);
+        render(false);
+    });
 }
 
 export async function textPrompt(options: {
@@ -437,7 +531,7 @@ export async function textPrompt(options: {
 
     while (true) {
         const raw = (
-            await askLine(`${ansi.emerald('?')} ${ansi.bold(options.message)}${defaultHint} : `)
+            await askLine(`${ansi.emerald('?')} ${ansi.bold(options.message)}${defaultHint}: `)
         ).trim();
 
         const finalValue = raw === '' ? (options.defaultValue ?? '') : raw;
