@@ -1,11 +1,13 @@
 ---
 name: zenbase-web-functions
 description: >-
-  Guides AI agents when authoring, debugging, deploying, or testing Zenbase Serverless
-  Web Functions (Edge Functions) in JavaScript (Node.js worker_threads, recommended) or PHP 8.5.
-  Use when creating or editing JS or PHP functions for a Zenbase app, using event or context
-  (database, storage, auth, env, mail, http, realtime, push), resolving sandbox violations or
-  timeouts, or using Zenbase MCP tools (get_function_code, upsert_function, invoke_function).
+  Guides AI agents when authoring, debugging, scheduling (Cron), deploying, or testing Zenbase
+  Serverless Web Functions (Edge Functions & Scheduled Functions) in JavaScript (Node.js
+  worker_threads, recommended) or PHP 8.5. Use when creating or editing JS or PHP functions for a
+  Zenbase app, using event (payload, headers, _schedule) or context (database, storage, auth, env,
+  mail, http, realtime, push, sms), configuring Cron schedules, resolving sandbox violations or
+  timeouts, or using Zenbase MCP tools (get_function_code, upsert_function,
+  configure_function_schedule, invoke_function).
 ---
 
 # Zenbase Serverless Web Functions (JavaScript & PHP)
@@ -31,7 +33,7 @@ Follow these rules whenever writing, updating, or testing Zenbase Web Functions.
 ### Strict Syntax Rules
 - **Export exactly one default handler**: `export default async function (event, context) { ... }` or arrow function `export default async (event, context) => { ... }`.
 - **No `import` statements and no named `export`s**. Helper `const` / `function` declarations inside the file are allowed.
-- **All I/O services on `context` are async (`Promise`)**: always `await` calls on `context.database`, `context.storage`, `context.mail`, `context.http`, `context.realtime`, `context.push`, and the password-reset methods on `context.auth` (`forgotPassword`, `generatePasswordReset`, `verifyPasswordReset`, `resetPassword`). `context.env` and the read-only session helpers on `context.auth` (`check()`, `user()`, `id()`, `email()`) are synchronous (0 RPC overhead).
+- **All I/O services on `context` are async (`Promise`)**: always `await` calls on `context.database`, `context.storage`, `context.mail`, `context.http`, `context.realtime`, `context.push`, `context.sms`, and the password-reset methods on `context.auth` (`forgotPassword`, `generatePasswordReset`, `verifyPasswordReset`, `resetPassword`). `context.env` and the read-only session helpers on `context.auth` (`check()`, `user()`, `id()`, `email()`) are synchronous (0 RPC overhead).
 - **Use `Promise.all([...])`** for independent async calls — the worker automatically micro-batches concurrent calls into a single RPC round-trip.
 - **Function slug**: unique per app, max 64 chars, matches `^[a-zA-Z0-9_-]+$`.
 
@@ -135,8 +137,9 @@ Static lexical analysis (`token_get_all`) blocks:
 Both runtimes expose the same underlying `ZenbaseFunctionContext` capabilities (synchronous in PHP, `await`-ed Promises in JS except `env` and `auth`):
 
 ### `event`
-- `event.payload` / `$event['payload']`: incoming JSON body / request params. Prefer `payload` over top-level keys to avoid collisions with `'payload'` and `'headers'`.
-- `event.headers` / `$event['headers']`: HTTP headers. Via `/api/v1`, header names are lowercase and values are string arrays (`event.headers['x-signature']?.[0] ?? ''`).
+- `event.payload` / `$event['payload']`: incoming JSON body / request params (or the configured `schedule_payload` for Scheduled Functions). Prefer `payload` over top-level keys to avoid collisions with `'payload'`, `'headers'`, and `'_schedule'`.
+- `event.headers` / `$event['headers']`: HTTP headers. Via `/api/v1`, header names are lowercase and values are string arrays (`event.headers['x-signature']?.[0] ?? ''`). Scheduled / async runs include `X-Zenbase-Trigger` (`schedule`, `manual`, or `async`) and `X-Zenbase-Execution-Id`.
+- `event._schedule` / `$event['_schedule']` *(present only on scheduled / async executions)*: `{ execution_id, function_id, function_name, trigger, cron, timezone, scheduled_at }`. Use it to detect scheduled runs (note: `context.auth.check()` is `false` on Cron runs — do not require a tenant user session inside a Scheduled Function).
 
 ### `context`
 - **`database`**:
@@ -166,14 +169,32 @@ Both runtimes expose the same underlying `ZenbaseFunctionContext` capabilities (
   - `broadcast(channel, event, payload = {})` — publishes an ephemeral Broadcast event to `broadcast:<channel>` (respects `realtime.enabled` & `allow_broadcast`).
 - **`push`**:
   - `send(options)`, `sendToToken(token, title, body, data = {})`, `sendToTopic(topic, title, body, data = {})`, `sendToUser(userId, title, body, data = {})`. Dispatches internally without needing `zb_push_key_...`.
+- **`sms`** (transactional SMS Push & bulk campaigns via Dream Digital — requires an **approved custom Sender ID** on the app and available owner SMS credits; automatically enforces STOP/opt-out suppressions and rate limits):
+  - `send(options)` — flexible send supporting `{ to, message, purpose?: 'transactional' | 'marketing', sender_id?, auto_sanitize_gsm?, allow_multi_segment? }`.
+  - `sendToPhone(phone, message, options = {})` — send directly to a phone number (normalized with the app's default country code if needed).
+  - `sendToUser(userId, message, options = {})` — send to a native tenant user (`auth_users.id`) who has a phone number.
+  - `campaign(options)` — enqueue an asynchronous bulk SMS campaign (`SendSmsCampaignJob`, supports `{ name, message, audience, purpose, dry_run }`).
+  - Default safeguards inside functions: max **10 SMS sends/invocation** (`ZENBASE_SMS_FN_MAX_SENDS_PER_INVOCATION`), max **30 SMS/min** per app (`ZENBASE_SMS_FN_MAX_PER_MINUTE`). Always handle insufficient-credit or unapproved-Sender-ID errors gracefully.
 
 ### Return Value & Logging
 - Return `{ status: <100..599>, data: <mixed> }` (JS) or `['status' => <100..599>, 'data' => <mixed>]` (PHP) to control the HTTP status code. Any other return value defaults to HTTP `200` wrapped in `data`.
 - `console.log`/`warn`/`error` (JS) and `echo`/`print` (PHP) are captured into the execution log (`output` field, last 50 runs kept) without corrupting the JSON response.
 
-## 5. Deploy & Verification Workflow
+## 5. Scheduled Functions (Cron & Async)
 
-1. Validate inputs, auth checks, and missing env keys inside the function.
+Any Web Function (JS or PHP) can run automatically on a **5-field Cron schedule** driven by Zenbase's Node.js scheduler (`realtime/` sidecar) with timezone support, anti-overlap locking, per-app concurrency limits, and a circuit breaker (auto-pauses after consecutive failures).
+
+- **Create/update with schedule**: `upsert_function` accepts optional `schedule_cron` (5 fields, e.g. `"0 8 * * *"`, `"*/15 * * * *"`), `schedule_timezone` (IANA, e.g. `"Africa/Kinshasa"`, `"Europe/Paris"`, default `"UTC"`), `schedule_enabled`, `schedule_payload`, and `schedule_prevent_overlap` (default `true`).
+- **Modify schedule without touching code**: ALWAYS prefer the dedicated MCP tool **`configure_function_schedule`** to add, update, pause (`schedule_enabled: false`), resume (`schedule_enabled: true`), or remove (`remove_schedule: true`) a Cron schedule on an existing function — it avoids resending source code, enforces per-user/platform minimum Cron intervals & quotas, and returns the next 5 scheduled run timestamps (`next_runs_preview`).
+- **Writing Cron-safe functions**:
+  - Do NOT gate Scheduled Functions behind `context.auth.check()` (Cron jobs run as system tasks with no tenant user token).
+  - Keep operations idempotent and well within the execution timeout (batch/chunk large updates across runs).
+  - If the function combines Cron + `context.sms` or `context.mail`, guard against duplicate notifications by recording a processed flag/timestamp in NoSQL (`context.database`).
+
+## 6. Deploy & Verification Workflow
+
+1. Validate inputs, auth checks (skip auth check for Cron-triggered tasks or branch on `Boolean(event._schedule)`), and missing env keys inside the function.
 2. Deploy with `upsert_function` passing `runtime: "js"` (recommended) or `runtime: "php"` (requires MCP `read_only: false` and `allow_functions: true`), or import a `.js` / `.php` file in the Dashboard.
-3. Ask for user confirmation before invoking functions with side effects, then test using `invoke_function` with a representative payload (plus an invalid-input payload to verify `4xx` handling).
-4. Inspect execution output and duration (`meta.duration_ms`) — confirm it finishes well under the 5-second timeout and leaves no unintended test records.
+3. To configure or pause/resume a Cron schedule on an existing function, use `configure_function_schedule` (ask for user confirmation first).
+4. Ask for user confirmation before invoking functions with side effects, then test using `invoke_function` with a representative payload (plus an invalid-input payload to verify `4xx` handling).
+5. Inspect execution output and duration (`meta.duration_ms`) — confirm it finishes well under the 5-second timeout and leaves no unintended test records.

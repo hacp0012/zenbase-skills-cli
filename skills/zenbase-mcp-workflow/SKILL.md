@@ -27,7 +27,7 @@ The Zenbase MCP server dynamically hides and blocks tools according to the app's
 - **Auth management (`allow_auth_management: true`)**: Adds `create_tenant_user`, `manage_tenant_user`.
 - **CRITICAL Auth vs NoSQL Rule**: NEVER create or seed end-user authentication accounts (especially with passwords) in a NoSQL collection like `users`, `accounts`, or `auth_users` using `create_record` — those records live in the NoSQL `records` table, will **NOT** appear in the Zenbase Auth dashboard (`auth_users`), and break `zb.auth`, RLS (`auth.uid`), and Web Function `context.auth`. Always create Auth accounts via `create_tenant_user` (ask the user to enable `allow_auth_management` if absent) or `POST /api/v1/auth/signup`, and store only extra profile metadata (never passwords) in a `profiles` collection keyed by `user_id`.
 - **Storage writes (`allow_storage_write: true`)**: Adds `delete_storage_file`.
-- **Functions management (`allow_functions: true`)**: Adds `upsert_function`, `invoke_function`.
+- **Functions management (`allow_functions: true`)**: Adds `upsert_function`, `configure_function_schedule` (create/update/pause/resume/remove Cron schedules without resending code), `invoke_function`.
 - **Realtime & Push actions (`allow_realtime_push: true`)**: Adds `publish_realtime_broadcast`, `send_push_notification`.
 
 If a required write tool is absent from `tools/list`, do NOT attempt workarounds — tell the user which permission toggle to enable in the Zenbase Dashboard (**Serveur MCP (IA)**).
@@ -45,6 +45,7 @@ ALWAYS summarize the exact target (collection, record ID, user email/ID, file pa
 - `manage_tenant_user` (especially `block` or `delete`)
 - `delete_storage_file`
 - `upsert_function` (overwrites live production function code)
+- `configure_function_schedule` (activates, modifies, pauses, or removes an automated Cron schedule on a live function)
 - `invoke_function` (when the function mutates data or triggers external effects)
 - `publish_realtime_broadcast` (broadcasts a live event to connected clients)
 - `send_push_notification` (dispatches real push notifications to user devices — especially `topic` or `all: true`)

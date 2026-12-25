@@ -4,8 +4,9 @@ description: >-
   Guides AI agents when integrating the @hacp0012/zenbase-sdk client in JavaScript, TypeScript,
   React, Next.js, Vue, Svelte, or Node.js applications connected to a Zenbase BaaS backend.
   Use when initializing Zenbase, querying NoSQL JSON1 collections, generating TypeScript
-  types from Zenbase schemas, implementing tenant authentication (password or 6-digit OTP),
-  uploading files to Zenbase Storage or ZenbaseBlob, or invoking PHP Web Functions.
+  types from Zenbase schemas, implementing tenant authentication (password, email OTP, or SMS OTP),
+  sending server-side SMS Push / bulk SMS campaigns (zb.sms), uploading files to Zenbase Storage
+  or ZenbaseBlob, or invoking JS/PHP Web Functions (sync, async, or scheduled).
 ---
 
 # Zenbase SDK Integration (`@hacp0012/zenbase-sdk`)
@@ -74,7 +75,7 @@ Every async SDK method returns `{ data, error, meta? }` instead of throwing on A
 - Binary fields in documents: use `ZenbaseBlob` (`zb.blob.fromBlob()`, `fromUint8Array()`, `fromBase64()`, `toDataUrl()`, `isBlob()`) for small embedded payloads; prefer `zb.storage` for user files and media.
 
 ### Authentication (`zb.auth`)
-- Methods: `signUp(email, password)`, `signInWithPassword(email, password)` (alias `signIn`), `sendOtp(email)` -> `verifyOtp(email, code)`, `forgotPassword(email, { redirectUrl? })` -> `verifyPasswordReset({ email?, code?, token? })` -> `resetPassword({ email?, code?, token?, newPassword, signIn? })`, `getUser()`, `updatePassword(current, next)` (no `current` needed within 10 min after `verifyOtp`), `signOut()`.
+- Methods: `signUp(email, password)`, `signInWithPassword(email, password)` (alias `signIn`), `sendOtp(email)` -> `verifyOtp(email, code)`, **SMS OTP**: `sendSmsOtp(phone, { name? })` -> `verifySmsOtp(phone, code)` (requires SMS OTP enabled in the app Dashboard + owner SMS credits), `forgotPassword(email, { redirectUrl? })` -> `verifyPasswordReset({ email?, code?, token? })` -> `resetPassword({ email?, code?, token?, newPassword, signIn? })`, `getUser()`, `updatePassword(current, next)` (no `current` needed within 10 min after `verifyOtp`), `signOut()`.
 - **Never roll custom Auth on a NoSQL `users` collection**: always register and authenticate end-users through `zb.auth` (or MCP `create_tenant_user`) so accounts live in `auth_users`, appear in the Auth dashboard, and issue real `zb_token_...` sessions honored by RLS (`auth.uid`) and Web Functions (`context.auth`). Keep extra user attributes (role, phone, bio, avatar — never passwords) in a `profiles` collection linked by `user_id`.
 - Need a custom-branded password reset email or SMS/WhatsApp delivery? Orchestrate it in a Web Function using `context.auth.generatePasswordReset(email, { redirectUrl? })` + `context.mail` / `context.http` (alongside `forgotPassword`, `verifyPasswordReset`, `resetPassword`).
 - After sign-in/sign-up/OTP verification, the SDK automatically attaches the tenant user token (`zb_token_...`) to subsequent requests (including `zb.functions.invoke()`).
@@ -88,9 +89,20 @@ Every async SDK method returns `{ data, error, meta? }` instead of throwing on A
   - `downloadImage(idOrPath, options)` — downloads the server-compressed/cropped image (`Blob` in JS/TS, `Uint8List` in Dart/Flutter).
 - Other Storage methods: `list(folder?)`, `getUsage()`, `getPublicUrl(idOrPath)`, `getDownloadUrl(idOrPath)`, `download(idOrPath)`, `delete(idOrPath)`, `deleteMany(ids)`. Consult `zenbase://docs/image-optimization` for full limits and examples.
 
-### Web Functions (`zb.functions`)
+### Web Functions & Scheduled Executions (`zb.functions`)
 - Invoke with typed response: `const { data, error, meta } = await zb.functions.invoke<MyResponse>('slug', payload, { headers })`.
 - Never pass secrets in the client payload; read secrets server-side inside the Web Function via `context.env` (JS) or `$context->env` (PHP).
+- **Async / Deferred (`scheduled_at`) & Cron API (Server-side `zb_sec_...` ONLY)**:
+  - Calling `POST /api/v1/functions/{slug}/invoke` with `zb_sec_...` and `{ async: true, ... }` or `{ scheduled_at: '2026-12-31T08:00:00Z', ... }` returns HTTP `202` with an execution ID picked up by Zenbase's Node.js scheduler (`realtime/`), inspectable via `GET /api/v1/functions/{slug}/executions` and `GET /api/v1/functions/{slug}/executions/{id}`.
+  - Cron schedules on functions can also be managed server-side via `PUT /api/v1/functions/{slug}/schedule` (`zb_sec_...`), or via the Dashboard (**Web Functions → Scheduled Functions**) and MCP (`configure_function_schedule`).
+
+### SMS Push & Bulk Campaigns (`zb.sms` — Server-side `zb_sec_...` ONLY)
+- **STRICT SECURITY RULE**: `zb.sms.*` endpoints (`/api/v1/sms/*`) strictly require the **secret key (`zb_sec_...`)** and an **approved custom Sender ID** on the application (plus available owner SMS credits). **NEVER** call `zb.sms.*` from a browser, React client, or Flutter mobile app — run it from a backend route/worker using `zbAdmin` or inside a Zenbase Web Function via `context.sms`.
+- Methods on `zbAdmin.sms`:
+  - `send({ to, message, purpose?: 'transactional' | 'marketing', sender_id?, auto_sanitize_gsm?, allow_multi_segment? })` — immediate single/small-batch transactional or marketing SMS.
+  - `createCampaign({ name, message, audience, purpose, dry_run? })` — creates an asynchronous bulk SMS campaign (pass `dry_run: true` first to estimate recipients and credit cost without sending).
+  - `listCampaigns({ page?, perPage? })`, `getCampaign(campaignId)`, `cancelCampaign(campaignId)`.
+  - `listSuppressions()`, `addSuppression(phone, reason?)`, `removeSuppression(phone)` — manages STOP/opt-out numbers excluded automatically from marketing campaigns.
 
 ### Realtime & Sovereign Push (`zb.realtime` & `zb.push`)
 - Subscribe to live NoSQL mutations with `zb.collection<T>('name').subscribe(cb)`, Presence rooms via `zb.realtime.channel('presence:<room>')`, and Broadcast rooms via `zb.realtime.channel('broadcast:<room>')` (always call `unsubscribe()` on unmount).
